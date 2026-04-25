@@ -1,0 +1,85 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdbool.h>
+
+// تعريف حجم المخزن - يمكنك تغييره لاختبار الحالات المختلفة [cite: 22, 47]
+#define SIZE 10 
+
+// [cite: 48, 53] (Struct) تعريف هيكل البيانات للمخزن الدائري
+typedef struct {
+    char buffer[SIZE];
+    int head;   // مؤشر القراءة
+    int tail;   // مؤشر الكتابة
+    int count;  // عدد العناصر الحالية
+} CircularBuffer;
+
+// [cite: 54, 58] دالة تهيئة المخزن
+void init(CircularBuffer *cb) {
+    cb->head = 0;
+    cb->tail = 0;
+    cb->count = 0;
+}
+
+// [cite: 59, 60] دالة التحقق مما إذا كان المخزن ممتلئاً
+bool isFull(CircularBuffer *cb) {
+    return cb->count == SIZE;
+}
+
+// [cite: 61, 62] دالة التحقق مما إذا كان المخزن فارغاً
+bool isEmpty(CircularBuffer *cb) {
+    return cb->count == 0;
+}
+
+// [cite: 64, 68] دالة الكتابة في المخزن
+void write(CircularBuffer *cb, char data) {
+    if (isFull(cb)) {
+        printf("\nBuffer Overflow! Cannot write: %c\n", data); [cite: 66]
+        return;
+    }
+    cb->buffer[cb->tail] = data;
+    cb->tail = (cb->tail + 1) % SIZE; // تحريك المؤشر بشكل دائرى
+    cb->count++;
+}
+
+// [cite: 69, 74] دالة القراءة من المخزن
+char read(CircularBuffer *cb) {
+    if (isEmpty(cb)) {
+        printf("\nBuffer Underflow!\n"); [cite: 71]
+        return '\0';
+    }
+    char data = cb->buffer[cb->head];
+    cb->head = (cb->head + 1) % SIZE; // تحريك المؤشر بشكل دائرى
+    cb->count--;
+    return data; [cite: 73]
+}
+
+int main() {
+    CircularBuffer cb;
+    init(&cb); [cite: 78]
+
+    char name[100];
+    printf("Enter your name: ");
+    fgets(name, sizeof(name), stdin);
+    
+    // إزالة رمز السطر الجديد إذا وجد
+    name[strcspn(name, "\n")] = 0;
+
+    // [cite: 83] "CE-ESY" إضافة اللاحقة المطلوبة
+    strcat(name, "CE-ESY");
+
+    printf("Writing to buffer: %s\n", name);
+
+    // [cite: 85, 86] كتابة كل حرف في المخزن
+    for (int i = 0; i < strlen(name); i++) {
+        write(&cb, name[i]);
+    }
+
+    printf("Reading from buffer: ");
+    // [cite: 88, 91] القراءة من المخزن حتى يصبح فارغاً
+    while (!isEmpty(&cb)) {
+        printf("%c", read(&cb));
+    }
+    printf("\n");
+
+    return 0;
+}
